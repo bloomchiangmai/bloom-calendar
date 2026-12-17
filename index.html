@@ -88,6 +88,9 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 
 /* MONTH CARD */
 .month-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;}
+/* Finished months fade back so the months still to come stand out (Ronnie, 17 Dec 2026). Hover or tap brings them back. */
+.month-past{opacity:.45;transition:opacity .2s;}
+.month-past:hover,.month-past:focus-within{opacity:1;}
 .month-header{background:var(--purple);padding:9px 12px;text-align:center;}
 .month-name{font-family:'Fraunces',serif;font-size:12px;color:white;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;}
 .month-year-label{font-size:10px;color:rgba(255,255,255,0.65);margin-top:1px;}
@@ -1001,13 +1004,14 @@ function calcStats(){
   renderMainLegendStrip();
 }
 
+function isPastMonth(year,month){const t=new Date();return year<t.getFullYear()||(year===t.getFullYear()&&month<t.getMonth());}
 function renderCalendar(){
   const grid=document.getElementById('calendarGrid');
   grid.innerHTML='';
   const today=new Date();
   MONTHS.forEach(({year,month})=>{
     const card=document.createElement('div');
-    card.className='month-card';
+    card.className='month-card'+(isPastMonth(year,month)?' month-past':'');
     const fd=new Date(year,month,1).getDay();
     const offset=fd===0?6:fd-1;
     const dim=new Date(year,month+1,0).getDate();
@@ -1046,6 +1050,8 @@ function renderMobileYearGrid(){
   MONTHS.forEach(({year,month},idx)=>{
     const card=document.createElement('div');
     card.style.cssText='background:white;border-radius:12px;border:1px solid var(--border);overflow:hidden;';
+    if(isPastMonth(year,month))card.className='month-past';
+    if(today.getFullYear()===year&&today.getMonth()===month)card.id='mobileYearNow';
     const fd=new Date(year,month,1).getDay();
     const offset=fd===0?6:fd-1;
     const dim=new Date(year,month+1,0).getDate();
@@ -1074,6 +1080,10 @@ function renderMobileYearGrid(){
       </div>`;
     grid.appendChild(card);
   });
+  // Open the year view at this month, not at August.
+  // Only the first time it opens, so going back from a zoomed month keeps the reader's place.
+  const now=document.getElementById('mobileYearNow');
+  if(now&&grid.offsetParent&&!window._yearNowShown){window._yearNowShown=true;requestAnimationFrame(()=>now.scrollIntoView({block:'start'}));}
 }
 
 let mobileCalState='full';
