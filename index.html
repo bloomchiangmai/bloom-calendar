@@ -263,7 +263,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
   <div class="header-center">Academic Calendar 2026–2027</div>
   <div class="header-right">
     <button class="auth-nav-btn pdf-header-btn" id="pdfExportBtn" onclick="exportCalendarPDF()">Download PDF</button>
-    <button class="auth-nav-btn notify-header-btn" onclick="openNotifyModal()" style="position:relative;">Notify<span id="notifyBadgeDesktop" class="notify-pending-dot" style="display:none;"></span></button>
+    <button class="auth-nav-btn notify-header-btn" onclick="openNotifyModal()" style="position:relative;">Report absence<span id="notifyBadgeDesktop" class="notify-pending-dot" style="display:none;"></span></button>
     <button class="auth-nav-btn" id="authNavBtn" onclick="openAuthModal()">Sign in</button>
   </div>
 </header>
@@ -445,7 +445,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
     </button>
     <button class="mobile-nav-item" id="navNotify" onclick="openNotifyModal()" style="position:relative;">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-      Notify
+      Absence
       <span id="notifyBadgeMobile" class="notify-pending-dot" style="display:none;"></span>
     </button>
   </div>
@@ -694,8 +694,10 @@ function selectNotifyReason(val){
   document.getElementById('notifyOtherFg').style.display=val==='other'?'block':'none';
 }
 
+// Absences are reported in the parents' portal (24 Dec 2026). The form below is no longer used.
+const PORTAL_ABSENCE_URL='https://portal.learn2bloom.org/dashboard.html#absence';
 async function openNotifyModal(){
-  if(!_notifyEnabled){showToast("Notify is coming soon. We'll let you know when it's ready.");return;}
+  window.location.href=PORTAL_ABSENCE_URL;return;
   const {data:{session}}=await _supabase.auth.getSession();
   if(!session){openAuthModal();return;}
   document.getElementById('notifyChildName').value='';
